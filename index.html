@@ -313,6 +313,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
       <div class="total"><span>Total at ₹200/hr</span><b id="sTotal">₹400</b></div>
       <a class="btn" id="sendWa" href="https://wa.me/919073122642">Send on WhatsApp</a>
       <p class="note">Your slot is confirmed once we reply. Pay after the session by UPI or cash.</p>
+      <p class="note">Need to cancel? <a href="#cancel">Cancel a booking</a>.</p>
       <div class="call">Prefer to call? <a href="tel:+919073122642">90731 22642</a> · <a href="tel:+916290718255">62907 18255</a> · <a href="tel:+919073122641">90731 22641</a> · <a href="tel:+917439154474">74391 54474</a></div>
     </aside>
   </div>
@@ -332,6 +333,26 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .upi button{min-height:42px;border:0;background:var(--red);color:#fff;padding:0 16px;font:600 14px Inter,sans-serif;cursor:pointer}
 @media(max-width:860px){#pay .wrap{grid-template-columns:1fr}}
 </style>
+<style>
+#cancel{border-top:1px solid var(--line)}
+#cancel .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:start}
+#cancel h2{font-size:clamp(40px,6vw,72px)}
+.cform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.cform .btn{grid-column:1/-1;background:transparent;border-color:var(--red);color:#fff}
+.cform .btn:hover{background:var(--red)}
+.cmsg{grid-column:1/-1;margin:0;font-size:15px;min-height:1em}
+.cmsg.ok{color:#7be3a2}.cmsg.bad{color:#ff8a8a}
+@media(max-width:760px){#cancel .wrap,.cform{grid-template-columns:1fr}}
+</style>
+<section class="band" id="cancel"><div class="wrap">
+  <div><h2>Cancel a booking</h2><p class="lede">Plans changed? Cancel online up to 2 hours before your slot – the time frees up for other bands straight away and you’ll get an email to confirm. Your booking ref is in your confirmation email.</p></div>
+  <form class="cform" id="cf" novalidate>
+    <div class="f"><label for="cRef">Booking ref <i>*</i></label><input id="cRef" autocomplete="off" placeholder="JNDK-1210-1800-123" style="text-transform:uppercase"><span class="err"></span></div>
+    <div class="f"><label for="cPhone">Phone used to book <i>*</i></label><input id="cPhone" type="tel" inputmode="numeric" placeholder="10-digit mobile"><span class="err"></span></div>
+    <button class="btn" type="submit" id="cBtn">Cancel my booking</button>
+    <p class="cmsg" id="cMsg" role="status"></p>
+  </form>
+</div></section>
 <section class="band tex" id="pay"><div class="wrap">
   <div>
     <h2>Pay</h2>
@@ -382,7 +403,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* views: home and book */
-const vb=['book','pay'];
+const vb=['book','pay','cancel'];
 const route=()=>{const h=location.hash.slice(1);const book=vb.includes(h);
   $('vHome').hidden=book;$('vBook').hidden=!book;$('mbar').hidden=!book;
   document.querySelectorAll('.menu a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===(book?'book':'home')&&(!book||a.getAttribute('href')==='#'+h)));
@@ -441,6 +462,25 @@ $('kit').addEventListener('pointerdown',e=>{if(!soundOn||e.target.closest('.snd'
 const CAL_URL='https://calendar.app.google/HMc9Rb76dq1Hxxqw7';
 const CALON=false;
 if(/^https:\/\//.test(CAL_URL)){const a=document.createElement('p');a.className='note';a.innerHTML='Prefer Google Calendar? <a id="calLink" href="#">Pick a slot there</a>.';document.querySelector('.ticket .note').after(a);$('calLink').href=CAL_URL}
+
+/* cancel a booking */
+(function(){
+  const q=new URLSearchParams(location.search).get('cancel');
+  if(q){$('cRef').value=q.toUpperCase();if(location.hash!=='#cancel')location.hash='cancel'}
+  let busyC=false;
+  $('cf').addEventListener('submit',async e=>{e.preventDefault();if(busyC)return;
+    const ref=$('cRef').value.trim().toUpperCase(),phone=$('cPhone').value.replace(/\D/g,'').slice(-10),m=$('cMsg');
+    setErr('cRef',/^JNDK-[0-9A-Z-]+$/.test(ref)?'':'Enter the ref from your email, e.g. JNDK-1210-1800-123.');
+    setErr('cPhone',phone.length===10?'':'Enter the 10-digit number you booked with.');
+    if(!/^JNDK-[0-9A-Z-]+$/.test(ref)||phone.length!==10)return;
+    if(!API_URL){m.className='cmsg bad';m.textContent='Please WhatsApp or call 90731 22642 to cancel.';return}
+    busyC=true;$('cBtn').textContent='Cancelling…';m.className='cmsg';m.textContent='';
+    try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'cancel',ref,phone})});const j=await r.json();
+      if(j.ok){m.className='cmsg ok';m.textContent='✓ Cancelled: '+(j.when||ref)+'. A confirmation email is on its way.';$('cf').reset();if($('bDate').value)loadSlots()}
+      else{m.className='cmsg bad';m.textContent={not_found:'We couldn’t find a booking with that ref and phone number. Please check both.',too_late:'Online cancellation closes 2 hours before the slot. Please call 90731 22642.',invalid:'Please check the ref and phone number.'}[j.error]||'Something went wrong – please try again.'}}
+    catch(err){m.className='cmsg bad';m.textContent='We couldn’t reach the booking system. Please WhatsApp or call 90731 22642.'}
+    finally{busyC=false;$('cBtn').textContent='Cancel my booking'}});
+})();
 /* menu */
 $('burger').addEventListener('click',()=>{const o=$('menu').classList.toggle('open');$('burger').setAttribute('aria-expanded',o)});
 $('menu').addEventListener('click',e=>{if(e.target.closest('a'))$('menu').classList.remove('open')});
@@ -535,7 +575,7 @@ async function book(){if(booking)return;update();if(!check())return;const v=val(
   finally{booking=false;btn.textContent=t0;$('mSend').textContent='Confirm booking'}}
 function showDone(v,j){const bk=document.querySelector('#book .bk');bk.hidden=true;$('mbar').style.display='none';
   const d=document.createElement('div');d.className='done';d.setAttribute('role','status');
-  d.innerHTML='<div class="tick">✓</div><h3>Your slot is booked!</h3><p class="sub"></p><dl></dl><p class="em"></p><p class="small">Please bring earphones, your instruments (no drums) and drumsticks. Pay after the session by UPI or cash.</p><button type="button" class="btn" id="again">Book another slot</button>';
+  d.innerHTML='<div class="tick">✓</div><h3>Your slot is booked!</h3><p class="sub"></p><dl></dl><p class="em"></p><p class="small">Please bring earphones, your instruments (no drums) and drumsticks. Pay after the session by UPI or cash. Plans change? You can <a href="#cancel">cancel online</a> up to 2 hours before.</p><button type="button" class="btn" id="again">Book another slot</button>';
   d.querySelector('.sub').textContent='See you at the jam pad, '+v.name+'!';
   const dl=d.querySelector('dl');[['Booking ref',j.ref],['When',j.when||nice(v.date)+', '+range(v)],['Hours',v.hrs],['Total','₹'+(j.total||v.hrs*RATE)],['Payment',v.pay+' after the session']].forEach(([k,x])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=x;dl.append(dt,dd)});
   d.querySelector('.em').textContent='A confirmation has been sent to '+v.email+'. Check your spam folder if you don’t see it.';
