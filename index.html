@@ -320,18 +320,51 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 </div></section>
 
 <style>
-#pay{background-color:var(--maroon)}
-#pay .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
-.ways{display:grid;gap:14px;margin-top:30px}
-.way{background:rgba(0,0,0,.35);padding:20px 22px;border-left:4px solid var(--red)}
-.way b{display:block;font:600 26px Mohave,sans-serif;text-transform:uppercase}.way span{color:#d6c4c4;font-size:16px}
-.qr{background:#fff;color:#111;padding:22px;max-width:400px;width:100%;justify-self:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.qr img{width:100%;display:block}
-.qr .who{font:600 18px Inter,sans-serif;text-align:center;margin:12px 0 6px}
-.upi{display:flex;gap:8px;align-items:center;background:#f1f1f1;padding:8px 8px 8px 12px;font-size:14px}
-.upi code{flex:1;overflow-wrap:anywhere}
-.upi button{min-height:42px;border:0;background:var(--red);color:#fff;padding:0 16px;font:600 14px Inter,sans-serif;cursor:pointer}
-@media(max-width:860px){#pay .wrap{grid-template-columns:1fr}}
+#pay{background:radial-gradient(ellipse at 20% 0%,#4a0707 0%,transparent 60%),var(--maroon)}
+.tkt{--paper:#f6efe2;--ink2:#1a1110;position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) 300px;max-width:1080px;margin:0 auto;background:var(--paper);color:var(--ink2);filter:drop-shadow(0 30px 60px rgba(0,0,0,.55));
+  -webkit-mask:radial-gradient(circle 16px at 150px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 16px at 150px 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 16px at 150px 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 16px at 150px 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.stub{background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:22px 10px;border-right:3px dashed rgba(0,0,0,.35);text-align:center}
+.stub small{font:600 12px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.stub b{font:700 54px/0.9 Mohave,sans-serif}
+.stub em{font:600 18px Mohave,sans-serif;font-style:normal;letter-spacing:.06em}
+.tmain{padding:clamp(22px,3vw,38px) clamp(20px,3vw,40px);position:relative}
+.tmain .kick{font:600 13px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8a1010;margin:0}
+.tmain h2{color:var(--ink2);font-size:clamp(44px,5.6vw,76px);margin:6px 0 4px}
+.tmain h2 span{color:var(--red)}
+.tmain .sub{margin:0 0 22px;color:#5a4a44;font-size:16px}
+.opt{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-top:2px dotted #c9b9a4}
+.opt:last-of-type{border-bottom:2px dotted #c9b9a4}
+.opt svg{flex:none;width:42px;height:42px;fill:none;stroke:var(--red);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.opt b{display:block;font:700 26px/1 Mohave,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.opt span{color:#5a4a44;font-size:15px}
+.stamp{position:absolute;right:clamp(14px,3vw,34px);top:22px;transform:rotate(9deg);border:3px solid #1f7a45;color:#1f7a45;font:700 15px/1.05 Mohave,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;text-align:center;opacity:.85;border-radius:4px}
+.tqr{border-left:3px dashed #c9b9a4;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff}
+.tqr img{width:100%;max-width:230px;display:block}
+.tqr .who{font:700 17px Inter,sans-serif}
+.tqr .scan{font:600 12px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a1010}
+.upi{display:flex;gap:6px;align-items:center;width:100%;background:#f3ece0;padding:6px 6px 6px 10px;font-size:13px}
+.upi code{flex:1;overflow-wrap:anywhere;color:#1a1110}
+.upi button{min-height:40px;border:0;background:var(--ink2);color:#fff;padding:0 14px;font:600 13px Inter,sans-serif;cursor:pointer}
+.upi button:hover{background:var(--red)}
+@media(max-width:900px){.tkt{grid-template-columns:110px minmax(0,1fr);-webkit-mask:none;mask:none}.tqr{grid-column:1/-1;border-left:0;border-top:3px dashed #c9b9a4}.stub b{font-size:42px}}
+@media(max-width:560px){.tkt{grid-template-columns:1fr}.stub{flex-direction:row;gap:12px;border-right:0;border-bottom:3px dashed rgba(0,0,0,.35);padding:14px}.stub b{font-size:36px}.stamp{position:static;display:inline-block;margin:0 0 12px}}
+
+/* oval, see-through black ticket */
+.tkt{background:rgba(0,0,0,.55);color:#f4f1ec;border-radius:120px/90px;overflow:hidden;-webkit-mask:none;mask:none;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(2px);filter:drop-shadow(0 30px 60px rgba(0,0,0,.5))}
+.stub{border-right:3px dashed rgba(255,255,255,.35);padding-left:24px}
+.tmain h2{color:#fff}
+.tmain .kick{color:var(--gold)}
+.tmain .sub,.opt span{color:#cdbfb8}
+.opt,.opt:last-of-type{border-color:rgba(255,255,255,.22)}
+.stamp{border-color:#3ddc84;color:#3ddc84}
+.tqr{background:transparent;border-left:3px dashed rgba(255,255,255,.3);padding-right:44px}
+.tqr img{background:#fff;padding:10px;border-radius:14px}
+.tqr .who{color:#fff}.tqr .scan{color:var(--gold)}
+.upi{background:rgba(255,255,255,.1);border-radius:10px}.upi code{color:#f4f1ec}
+.upi button{background:var(--red);border-radius:8px}
+@media(max-width:900px){.tkt{border-radius:70px/50px}.tqr{border-left:0;border-top:3px dashed rgba(255,255,255,.3);padding:22px 22px 34px}}
+@media(max-width:560px){.tkt{border-radius:44px/36px}.stub{border-bottom:3px dashed rgba(255,255,255,.35);padding:16px 14px}}
 </style>
 <style>
 #cancel{border-top:1px solid var(--line)}
@@ -353,19 +386,23 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
     <p class="cmsg" id="cMsg" role="status"></p>
   </form>
 </div></section>
-<section class="band tex" id="pay"><div class="wrap">
-  <div>
-    <h2>Pay</h2>
-    <p class="lede" style="color:#e2d2d2">Settle up after your session, whichever way suits you.</p>
-    <div class="ways">
-      <div class="way"><b>UPI</b><span>Scan the QR with Google Pay, PhonePe, Paytm or any UPI app.</span></div>
-      <div class="way"><b>Cash</b><span>Pay in cash at the jam pad.</span></div>
+<section class="band" id="pay"><div class="wrap">
+  <div class="tkt">
+    <div class="stub"><small>Jam slot</small><b>₹200</b><em>per hour</em><small>All gear in</small></div>
+    <div class="tmain">
+      <p class="kick">Jay N D Krakers · Pay</p>
+      <h2>Pay after <span>the jam.</span></h2>
+      <p class="sub">No advance. Play your set first, then settle up whichever way suits you.</p>
+      <div class="stamp">No advance<br>needed</div>
+      <div class="opt"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="4"/><path d="M20 38h8"/><rect x="18" y="11" width="12" height="12"/><path d="M18 27h4M26 27h4"/></svg><div><b>UPI</b><span>Scan the code with Google Pay, PhonePe, Paytm or any UPI app – or copy the UPI ID.</span></div></div>
+      <div class="opt"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="13" width="40" height="22" rx="2"/><circle cx="24" cy="24" r="6"/><path d="M10 19v10M38 19v10"/></svg><div><b>Cash</b><span>Hand it over at the jam pad when you’re done.</span></div></div>
     </div>
-  </div>
-  <div class="qr">
-    <img src="img/upi.jpg" alt="UPI QR code for Swati Chakraborty">
-    <div class="who">Swati Chakraborty</div>
-    <div class="upi"><code id="upiId">chakrabortyswatipiu501-1@okhdfcbank</code><button type="button" id="copy">Copy</button></div>
+    <div class="tqr">
+      <span class="scan">Scan to pay</span>
+      <img src="img/upi.jpg" alt="UPI QR code for Swati Chakraborty">
+      <div class="who">Swati Chakraborty</div>
+      <div class="upi"><code id="upiId">chakrabortyswatipiu501-1@okhdfcbank</code><button type="button" id="copy">Copy</button></div>
+    </div>
   </div>
 </div></section>
 
